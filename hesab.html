@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b57">
+<title>دفتر الحسابات</title>
+<style>
+:root{--navy:#173b57;--blue:#27648a;--bg:#f4f7fa;--ink:#1d2b36;--muted:#6c7a86;--line:#e3e9ee;--green:#198754;--red:#c0392b;--gold:#a66a08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(135deg,var(--navy),#245d7c);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:980px;margin:auto;padding:0 14px}
+.top{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:#ffffff20;display:grid;place-items:center;font-size:25px}
+h1{font-size:23px;margin:0 0 5px}.sub{font-size:12px;opacity:.82}
+main{max-width:980px;margin:-12px auto 36px;padding:0 14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 3px 12px #18364b08}
+.card small{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.amount{font-weight:700;font-size:19px;direction:ltr;text-align:right}
+.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.panelhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+h2{font-size:17px;margin:0}
+button,.btn{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-size:13px;cursor:pointer;background:var(--navy);color:#fff}
+button.secondary{background:#edf2f6;color:var(--navy)}button.danger{background:#fff0ee;color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d7e0e7;border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #27648a14}
+.full{grid-column:1/-1}.formactions{display:flex;gap:8px;margin-top:13px}
+.filters{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th{color:var(--muted);font-weight:600;background:#fafcfd}
+.pill{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;background:#edf2f6;color:#405563}
+.empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}
+.rowactions{display:flex;gap:5px}.rowactions button{padding:6px 8px;font-size:11px}
+.note{color:var(--muted);font-size:12px;line-height:1.7;margin-top:10px}
+.hidden{display:none}.tabs{display:flex;gap:7px;overflow:auto;margin-top:14px;padding-bottom:2px}.tab{white-space:nowrap;background:#e9eff4;color:var(--navy)}.tab.active{background:var(--navy);color:#fff}
+@media(max-width:620px){.cards{grid-template-columns:1fr 1fr}.cards .card:last-child{grid-column:1/-1}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.panel{padding:13px}table{min-width:650px}.tablewrap{overflow:auto}.amount{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="logo">📒</div><div><h1>دفتر الحسابات</h1><div class="sub">دفتر تسجيل المصروفات والإيرادات والسلف والديون</div></div></div></header>
+<main>
+<section class="cards">
+ <div class="card"><small>الرصيد المسجل</small><div class="amount blue" id="balance">0 د.ع</div></div>
+ <div class="card"><small>مجموع الإيرادات</small><div class="amount green" id="incomeTotal">0 د.ع</div></div>
+ <div class="card"><small>مجموع المصروفات</small><div class="amount red" id="expenseTotal">0 د.ع</div></div>
+</section>
+<div class="tabs">
+ <button class="tab active" data-tab="records">سجل الحركات</button>
+ <button class="tab" data-tab="add">إضافة تسجيل</button>
+ <button class="tab" data-tab="obligations">السلف والديون</button>
+ <button class="tab" data-tab="backup">التصدير والنسخ</button>
+</div>
+<section class="panel" id="records">
+ <div class="panelhead"><h2>سجل الحسابات</h2><span class="pill" id="count">0 تسجيل</span></div>
+ <div class="filters">
+  <input id="search" placeholder="ابحث بالاسم أو التفاصيل..." aria-label="بحث">
+  <select id="filterType"><option value="">كل الأنواع</option><option>إيراد</option><option>مصروف</option><option>سلفة لشخص</option><option>سلفة مستلمة</option><option>تسديد سلفة لنا</option><option>تسديد سلفة علينا</option><option>دين لنا</option><option>دين علينا</option><option>تحصيل دين لنا</option><option>تسديد دين علينا</option></select>
+  <input id="filterMonth" type="month" aria-label="تصفية حسب الشهر">
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th>ملاحظات</th><th>إجراء</th></tr></thead><tbody id="tbody"></tbody></table></div>
+ <div class="empty" id="empty">لا توجد تسجيلات بعد. ابدأ بإضافة أول حركة مالية.</div>
+</section>
+<section class="panel hidden" id="add">
+ <div class="panelhead"><h2 id="formTitle">إضافة تسجيل جديد</h2></div>
+ <form id="entryForm">
+  <input type="hidden" id="editId">
+  <div class="formgrid">
+   <div><label for="type">نوع التسجيل</label><select id="type" required><option>مصروف</option><option>إيراد</option><option>سلفة لشخص</option><option>سلفة مستلمة</option><option>تسديد سلفة لنا</option><option>تسديد سلفة علينا</option><option>دين لنا</option><option>دين علينا</option><option>تحصيل دين لنا</option><option>تسديد دين علينا</option></select></div>
+   <div><label for="date">التاريخ</label><input id="date" type="date" required></div>
+   <div><label for="amount">المبلغ (دينار عراقي)</label><input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="مثال: 25000" required></div>
+   <div><label for="title">البيان / اسم الشخص</label><input id="title" maxlength="100" placeholder="مثال: مشتريات البيت أو اسم الشخص" required></div>
+   <div class="full"><label for="relatedId">ربط الحركة بسلفة أو دين سابق (اختياري)</label><select id="relatedId"><option value="">بدون ربط</option></select></div>
+   <div class="full"><label for="details">ملاحظات وتفاصيل (اختياري)</label><textarea id="details" rows="3" placeholder="اكتب أي تفاصيل إضافية..."></textarea></div>
+  </div>
+  <div class="formactions"><button type="submit">حفظ التسجيل</button><button type="button" class="secondary" id="cancelEdit">إلغاء</button></div>
+ </form>
+ <p class="note">السلفة أو الدين يُسجّل أولاً، ثم تُسجّل كل دفعة لاحقة بنوع التسديد المناسب وتُربط بالحركة الأصلية حتى يظهر المتبقي تلقائياً.</p>
+</section>
+<section class="panel" id="obligations">
+ <div class="panelhead"><h2>متابعة السلف والديون</h2><span class="pill">المتبقي تلقائياً</span></div>
+ <div class="tablewrap"><table><thead><tr><th>الشخص / البيان</th><th>النوع</th><th>الأصل</th><th>المسدّد</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody id="obligationsBody"></tbody></table></div>
+ <div class="empty" id="obligationsEmpty">لا توجد سلف أو ديون مسجلة.</div>
+ <p class="note">«سلفة لشخص» تعني مبلغاً دفعته وتنتظر استرجاعه، و«سلفة مستلمة» تعني مبلغاً أخذته وتحتاج إلى تسديده. الدين يُتابع بالطريقة نفسها. لا تُحتسب حركة إنشاء الدين ضمن رصيد الصندوق إلا عند دخول المال أو خروجه فعلياً.</p>
+</section>
+<section class="panel hidden" id="backup">
+ <div class="panelhead"><h2>التصدير والنسخ الاحتياطي</h2></div>
+ <div class="actions"><button id="exportCsv">تصدير Excel (CSV)</button><button class="secondary" id="backupJson">تنزيل نسخة احتياطية</button><label class="btn secondary" for="restoreFile">استعادة نسخة</label><input class="hidden" id="restoreFile" type="file" accept=".json,application/json"></div>
+ <p class="note">احتفظ بنسخة احتياطية دورياً. ملف CSV يمكن فتحه ببرنامج Excel، وملف JSON يُستخدم لاستعادة جميع التسجيلات.</p>
+ <div class="panel" style="background:#f8fafc;margin-top:14px"><b style="font-size:13px">حفظ البيانات</b><p class="note">تُحفظ التسجيلات محلياً داخل المتصفح على هذا الجهاز. لا تحذف بيانات المتصفح قبل تنزيل نسخة احتياطية. المزامنة السحابية بين الهاتف والكمبيوتر تحتاج ربط خدمة سحابية في مرحلة لاحقة.</p></div>
+</section>
+</main>
+<script>
+const KEY='daftar_alhisabat_v2';
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(entries))entries=[]}catch{entries=[]}
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('en-US').format(Number(n)||0)+' د.ع';
+const today=()=>new Date().toISOString().slice(0,10);
+$('date').value=today();
+const originalTypes=['سلفة لشخص','سلفة مستلمة','دين لنا','دين علينا'];
+const repaymentTypes=['تسديد سلفة لنا','تسديد سلفة علينا','تحصيل دين لنا','تسديد دين علينا'];
+const kindFor={'تسديد سلفة لنا':'سلفة لشخص','تسديد سلفة علينا':'سلفة مستلمة','تحصيل دين لنا':'دين لنا','تسديد دين علينا':'دين علينا'};
+const cashEffect=x=>{
+ if(x.type==='إيراد'||x.type==='تسديد سلفة لنا'||x.type==='تحصيل دين لنا')return x.amount;
+ if(x.type==='مصروف'||x.type==='سلفة لشخص'||x.type==='سلفة مستلمة'&&x.cashOut||x.type==='تسديد سلفة علينا'||x.type==='تسديد دين علينا')return -x.amount;
+ if(x.type==='سلفة مستلمة')return x.amount;
+ return 0;
+};
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function baseEntries(){return entries.filter(x=>originalTypes.includes(x.type))}
+function paidFor(base){return entries.filter(x=>repaymentTypes.includes(x.type)&&x.relatedId===base.id).reduce((s,x)=>s+x.amount,0)}
+function remaining(base){return Math.max(0,base.amount-paidFor(base))}
+function updateRelated(){
+ const type=$('type').value,expected=kindFor[type];
+ const candidates=baseEntries().filter(x=>x.type===expected&&remaining(x)>0&&x.id!==$('editId').value);
+ $('relatedId').innerHTML='<option value="">اختر السلفة أو الدين</option>'+candidates.map(x=>`<option value="${esc(x.id)}">${esc(x.title)} — متبقي ${fmt(remaining(x))}</option>`).join('');
+ $('relatedId').disabled=!repaymentTypes.includes(type);
+}
+function render(){
+ const income=entries.reduce((s,x)=>s+(x.type==='إيراد'||x.type==='سلفة مستلمة'||x.type==='تسديد سلفة لنا'||x.type==='تحصيل دين لنا'?x.amount:0),0);
+ const expense=entries.reduce((s,x)=>s+(x.type==='مصروف'||x.type==='سلفة لشخص'||x.type==='تسديد سلفة علينا'||x.type==='تسديد دين علينا'?x.amount:0),0);
+ $('incomeTotal').textContent=fmt(income);$('expenseTotal').textContent=fmt(expense);$('balance').textContent=fmt(income-expense);
+ const q=$('search').value.trim().toLowerCase(),typ=$('filterType').value,month=$('filterMonth').value;
+ const list=entries.filter(x=>(!typ||x.type===typ)&&(!month||x.date.startsWith(month))&&(!q||(x.title+' '+(x.details||'')).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ $('count').textContent=list.length+' تسجيل';$('empty').style.display=list.length?'none':'block';
+ $('tbody').innerHTML=list.map(x=>`<tr><td>${esc(x.date)}</td><td><span class="pill">${esc(x.type)}</span></td><td><b>${esc(x.title)}</b></td><td>${fmt(x.amount)}</td><td>${esc(x.details||'—')}</td><td><div class="rowactions"><button class="secondary" onclick="editEntry('${x.id}')">تعديل</button><button class="danger" onclick="deleteEntry('${x.id}')">حذف</button></div></td></tr>`).join('');
+ const bases=baseEntries();
+ $('obligationsEmpty').style.display=bases.length?'none':'block';
+ $('obligationsBody').innerHTML=bases.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{
+  const paid=paidFor(x),left=remaining(x),status=left===0?'مسدد بالكامل':paid>0?'مسدد جزئياً':'غير مسدد';
+  return `<tr><td><b>${esc(x.title)}</b><br><small>${esc(x.date)}</small></td><td>${esc(x.type)}</td><td>${fmt(x.amount)}</td><td>${fmt(paid)}</td><td>${fmt(left)}</td><td><span class="pill">${status}</span></td></tr>`;
+ }).join('');
+ updateRelated();
+}
+function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));['records','add','obligations','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+$('type').addEventListener('change',updateRelated);
+$('relatedId').addEventListener('change',()=>{
+ const base=entries.find(x=>x.id===$('relatedId').value);
+ if(base){$('title').value=base.title;$('amount').max=remaining(base);$('amount').placeholder='المتبقي '+remaining(base)}
+ else{$('amount').removeAttribute('max');$('amount').placeholder='مثال: 25000'}
+});
+$('entryForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const amount=Number($('amount').value),type=$('type').value,relatedId=$('relatedId').value;
+ if(!Number.isSafeInteger(amount)||amount<=0){alert('أدخل مبلغاً صحيحاً بالدينار العراقي.');return}
+ if(repaymentTypes.includes(type)){
+  const base=entries.find(x=>x.id===relatedId&&x.type===kindFor[type]);
+  if(!base){alert('اختر السلفة أو الدين المرتبط بهذا التسديد.');return}
+  if(amount>remaining(base)){alert('مبلغ التسديد أكبر من المبلغ المتبقي.');return}
+ } else if(relatedId){alert('الربط متاح لحركات التسديد فقط.');return}
+ const id=$('editId').value||String(Date.now())+Math.random().toString(16).slice(2),old=entries.find(x=>x.id===id);
+ const item={id,type,date:$('date').value,amount,title:$('title').value.trim(),details:$('details').value.trim(),relatedId:repaymentTypes.includes(type)?relatedId:'',created:old?.created||Date.now()};
+ if(!item.title||!item.date){alert('يرجى إكمال البيانات المطلوبة.');return}
+ const i=entries.findIndex(x=>x.id===id);if(i>=0)entries[i]=item;else entries.push(item);
+ save();resetForm();showTab('records');
+});
+function resetForm(){$('entryForm').reset();$('editId').value='';$('date').value=today();$('formTitle').textContent='إضافة تسجيل جديد';$('amount').removeAttribute('max');$('amount').placeholder='مثال: 25000';updateRelated()}
+$('cancelEdit').onclick=resetForm;
+window.editEntry=id=>{
+ const x=entries.find(a=>a.id===id);if(!x)return;
+ if(entries.some(a=>repaymentTypes.includes(a.type)&&a.relatedId===id)){alert('لا يمكن تعديل أصل سلفة أو دين له تسديدات مرتبطة. عدّل أو احذف التسديدات أولاً.');return}
+ $('editId').value=x.id;$('type').value=x.type;$('date').value=x.date;$('amount').value=x.amount;$('title').value=x.title;$('details').value=x.details||'';
+ updateRelated();$('relatedId').value=x.relatedId||'';$('formTitle').textContent='تعديل التسجيل';showTab('add');
+};
+window.deleteEntry=id=>{
+ const linked=entries.filter(x=>repaymentTypes.includes(x.type)&&x.relatedId===id);
+ if(linked.length){alert('توجد تسديدات مرتبطة بهذا التسجيل. احذف التسديدات أولاً ثم احذف الأصل.');return}
+ if(confirm('هل تريد حذف هذا التسجيل؟ لا يمكن التراجع بعد الحذف.')){entries=entries.filter(x=>x.id!==id);save()}
+};
+['search','filterType','filterMonth'].forEach(id=>$(id).addEventListener('input',render));
+$('exportCsv').onclick=()=>{
+ const rows=[['التاريخ','النوع','البيان','المبلغ بالدينار','مرتبط بالتسجيل','ملاحظات'],...entries.map(x=>[x.date,x.type,x.title,x.amount,entries.find(b=>b.id===x.relatedId)?.title||'',x.details||''])];
+ const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'دفتر-الحسابات.csv')
+};
+$('backupJson').onclick=()=>download(new Blob([JSON.stringify({app:'دفتر الحسابات',version:2,entries},null,2)],{type:'application/json'}),'نسخة-دفتر-الحسابات.json');
+function download(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('restoreFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());if(!data||!Array.isArray(data.entries))throw Error();
+ if(confirm('سيتم استبدال التسجيلات الحالية بالنسخة المختارة. هل تريد المتابعة؟')){entries=data.entries;save();alert('تمت استعادة النسخة بنجاح.')}}
+ catch{alert('ملف النسخة الاحتياطية غير صالح.')}e.target.value=''
+};
+render();
+</script>
+</body>
+</html>
